@@ -27,7 +27,7 @@ fn main() -> i32 {
 | Source extension | `.slvn` |
 | Planned compiler | `silvenc` |
 | First release target | v0.1.0 |
-| License | MIT |
+| License | Apache-2.0 |
 
 ## Goals
 
@@ -46,4 +46,4 @@ fn main() -> i32 {
 
 The first milestone is a small, tested scalar compiler for a host platform, followed by embedded RISC-V support and hardware-aware extensions.
 
-Silven is licensed under the [MIT License](LICENSE).
+Silven is licensed under the [Apache License 2.0](LICENSE).
