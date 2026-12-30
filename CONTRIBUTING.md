@@ -7,6 +7,6 @@ Silven is an early-stage open-source language project. Contributions are welcome
 - Include examples and negative cases. Compiler changes should include reproducible tests.
 - Label experimental design sketches as such. Do not claim unmeasured performance or unsupported compiler functionality.
 - Contribute only material you are authorized to publish. Do not upload confidential code, third-party material without compatible rights, or private hardware information.
-- Contributions are intended to use the repository's existing MIT license. See [LICENSE](LICENSE).
+- Contributions are intended to use the repository's Apache License 2.0. See [LICENSE](LICENSE).
 
 Please keep discussion constructive and technical.
