@@ -1,6 +1,6 @@
 # Silven language specification
 
-**Status:** Working draft 0.0.2 (2026-12-30). Proposed semantics, not an implemented or stable standard.
+**Status:** Working draft 0.0.3 (2026-12-30). Proposed semantics, not an implemented or stable standard.
 
 ## 1. Scope
 
@@ -14,7 +14,7 @@ The core syntax profile in draft 0.0.2 is fixed for the first frontend prototype
 - Whitespace is space, tab, CR or LF. It may separate tokens, but not split a token. `//` comments run to CR, LF or end of file and act as whitespace. Block comments are not supported.
 - Identifiers are case-sensitive and match `[A-Za-z_][A-Za-z0-9_]*`. Reserved words are `fn let var return if else while true false bool i8 i16 i32 i64 u8 u16 u32 u64`. Prefixes of longer identifiers are not reserved.
 - Integer literals are unsigned lexical tokens: decimal (`[0-9]+`), hexadecimal (`0[xX][0-9a-fA-F]+`), and binary (`0[bB][01]+`). Leading decimal zeroes are still decimal. An integer token cannot immediately precede an identifier character. Numeric separators, octal notation, suffixes and floating literals are not in the core.
-- A minus sign is a unary operator rather than part of a literal. Negative-literal range checking, including the most-negative signed value, is a semantic issue for the next draft.
+- A minus sign is a unary operator rather than part of a literal. Negative-literal range checking, including the most-negative signed value, is specified in Section 4.
 - Braces delimit blocks. Semicolons terminate declarations, assignments and returns. Parentheses are required for function parameters, call arguments and control-flow conditions. Multi-character operators (`-> == != <= >=`) are contiguous tokens.
 
 ## 3. Proposed core syntax
@@ -75,16 +75,88 @@ All comparisons have the same precedence in this draft. Unparenthesized chained 
 
 See [grammar/README.md](../grammar/README.md) for the executable syntax reference, its dependency, test procedure and limitations. See [examples](../examples) for .slvn source sketches. A successful syntax check does not establish semantic validity or executability.
 
-## 4. Initial type and execution semantics
+## 4. Core scalar type and execution semantics
 
-- `bool`, `i8`, `i16`, `i32`, `i64`, `u8`, `u16`, `u32`, `u64`; no implicit signedness or width conversion. Integer literals require a compatible contextual type and must fit it.
-- Conditions require `bool`. Arithmetic requires two operands of the same integer type. Comparisons produce `bool`.
-- Arithmetic is checked by default: overflow, division by zero and signed minimum divided by -1 trap. Explicit wrapping and saturating operations are planned, not implicit build-mode changes.
-- Integer division truncates toward zero; remainder has the dividend's sign. Unary minus is permitted on signed integers; logical negation requires a Boolean.
-- Local bindings are initialized before use, lexically scoped, and cannot be reassigned unless declared with `var`. Shadowing is initially prohibited to simplify diagnostics.
-- Evaluation order is left to right; arithmetic precedence follows the grammar.
-- All core functions have a non-void return type and must return a value on every reachable exit. The hosted initial entry point is `fn main() -> i32`; the operating system's process ABI determines observable exit status.
-- Unsupported or ambiguous constructs are diagnosed rather than silently accepted.
+Draft 0.0.3 specifies scalar semantics for the initial frontend; it introduces no new grammar productions. The following rules are normative for that draft. The implementation is not yet a source-level compiler.
+
+### 4.1 Types and value domains
+
+| Type | Mathematical value domain |
+| --- | --- |
+| `bool` | false, true |
+| `i8`, `i16`, `i32`, `i64` | -2^(N-1) through 2^(N-1)-1 |
+| `u8`, `u16`, `u32`, `u64` | 0 through 2^N-1 |
+
+N is the declared bit width. These are logical value domains; storage size, alignment and ABI are separate topics for the memory-model milestone. Boolean values are not integers. There are no implicit integer promotions, widening, narrowing, signedness changes, truthiness rules or casts. Explicit conversions, bitwise operations, wrapping and saturating arithmetic are future syntax proposals.
+
+### 4.2 Contextual typing
+
+An initializer, assignment RHS, return expression and function argument inherit the declared type of the binding, target, enclosing return or matching parameter respectively. A control-flow condition expects `bool`.
+
+For an integer arithmetic expression, collect constraints across its arithmetic/unary-minus subexpressions and transparent parentheses. A declared expected integer type and the types of referenced variables and function results constrain the same arithmetic island. All such constraints must agree exactly. Resolve an island before checking the range of its literals. Each integer literal adopts that type; if there are no constraints, the island defaults to `i32`. Defaulting never implicitly converts a typed expression and never widens on overflow.
+
+A call result has its declared type; each argument forms a separate context using its own parameter type. Comparisons produce `bool`, so an enclosing Boolean context does not impose an integer width. The two comparison operands share a common type: integer arithmetic islands on both sides share integer constraints, defaulting to i32 if entirely unconstrained. Boolean equality/inequality instead requires two Boolean operands. A Boolean-producing expression is never implicitly converted into an arithmetic operand. Logical negation expects and produces Boolean.
+
+Examples:
+
+| Expression/context | Result |
+| --- | --- |
+| `let x: u8 = 200 + 1;` | Both literals are u8; value 201 |
+| `let x: i16 = 1 + 2;` | Both literals are i16; value 3 |
+| `let p: bool = 1 < 2;` | Integer operands default to i32; p is true |
+| `let x: u8 = 256;` | Static E_RANGE |
+| `let p: bool = 1;` | Static E_TYPE |
+| Given `x: i8`, `return x + 1;` in an i16 function | Static E_TYPE, not promotion |
+| Given `x: u8`, `y: i8`, `x == y` | Static E_TYPE |
+
+### 4.3 Literal and unary-minus rules
+
+An unsigned lexical integer token denotes a nonnegative mathematical integer, regardless of base. The token must fit the resolved type. Leading zeroes are decimal, and hexadecimal/binary are not bit-pattern reinterpretations.
+
+For unary minus directly on an integer literal (ignoring only grouping parentheses), interpret the signed mathematical literal and range-check it once in the resolved **signed** integer type. Thus `let x: i8 = -128;` and `let x: i8 = -(128);` are legal, while `let x: i8 = 128;` and `let x: i8 = -129;` are static range errors. Unary minus on unsigned values is a static type error even for zero. All other signed unary-minus operations check overflow at evaluation, so negating a stored i8 value -128 traps.
+
+### 4.4 Operations and traps
+
+Operands are evaluated left to right. Both operands of arithmetic and comparison must have the same resolved type.
+
+| Operation | Allowed operands | Result |
+| --- | --- | --- |
+| `+`, `-`, `*`, `/`, `%` | same integer type | same integer type |
+| unary `-` | signed integer | same integer type |
+| `==`, `!=` | same integer type or two bool values | bool |
+| `<`, `<=`, `>`, `>=` | same integer type | bool |
+| unary `!` | bool | bool |
+
+Checked arithmetic is the default for signed and unsigned integers. Addition, subtraction, multiplication and nonliteral signed negation trap if the mathematical result is outside the result type. Division or remainder by zero traps. For signed MIN divided or reduced modulo -1, both operators trap even though the mathematical remainder itself is zero. Otherwise division truncates toward zero, and the remainder is defined by r = a - trunc(a/b)*b; a nonzero remainder has the sign of a. There is no floating-point intermediate.
+
+An out-of-range literal is a static error. An operation with well-typed operands that overflows is an evaluation trap, even when operands are constant. For example, an i8 binding initialized by `127 + 1` is well typed, but traps when evaluated. A compiler may fold or lower such an expression to a trap but must not introduce a trap on an unexecuted path. Debug/release mode and optimization may not change the semantics. Trap delivery and recovery/freestanding behavior remain open.
+
+### 4.5 Bindings, functions, and control flow
+
+- All function names are collected before checking bodies, permitting forward references and recursion. Duplicate function names and overloads are not allowed.
+- Each parameter has a unique name and is immutable. Local bindings are introduced only after their initializer, are lexically scoped to their block, and require an explicit type. A redeclaration in the same scope or shadowing of a visible parameter, local or function name is rejected. Disjoint sibling blocks may reuse a name.
+- Local variables cannot be accessed outside their scope. Assignment requires an existing mutable `var` binding and exactly matching RHS type. Function names may be called, not used as first-class values. Calls require exactly the declared number of arguments and matching types, with left-to-right evaluation.
+- `if` and `while` conditions must be Boolean; only the selected branch/body is executed. Every core function has an explicit non-void result and all reachable normal exits must return it. The initial frontend may conservatively require a guaranteed return on syntactically reachable paths: a return ends a path; an if with an else ends it if both branches end it; a while alone is not a guaranteed return. Full control-flow analysis is deferred.
+- An executable's hosted entry point is exactly `fn main() -> i32`. Source syntax and independent function checking do not require main; executable construction does. The process ABI determines observable exit status.
+
+### 4.6 Diagnostic categories
+
+The initial frontend should report source locations with stable diagnostic categories. Spelling and presentation may evolve.
+
+| Category | Meaning | Stage |
+| --- | --- | --- |
+| E_LITERAL | malformed integer token (normally rejected by lexer) | static |
+| E_TYPE | incompatible operand, context or conversion | static |
+| E_RANGE | integer literal outside resolved domain | static |
+| E_NAME | unresolved, duplicate or shadowing identifier | static |
+| E_MUT | write to immutable binding | static |
+| E_ARITY | argument count mismatch | static |
+| E_RETURN | possible normal exit without return | static |
+| E_ENTRY | invalid or missing hosted entry point | executable validation |
+| T_OVERFLOW | out-of-range arithmetic result or MIN / -1 or MIN % -1 | evaluation |
+| T_DIV_ZERO | zero divisor | evaluation |
+
+Unsupported operators are rejected by the grammar; the scalar API also reports E_OPERATOR for unsupported operations. The [scalar arithmetic oracle](../semantics/README.md) makes value-domain, contextual type selection, literal and arithmetic rules independently testable, but is not a source-level semantic checker. Name, scope, call, return and whole-program diagnostics are specifications only until the frontend milestone.
 
 ## 5. Memory and interoperability direction
 
@@ -102,4 +174,4 @@ Potential extensions include exact-width integer types, explicit packed vectors,
 - Floating-point semantics, SIMD layout, concurrency and atomics.
 - Backend and implementation-language choice after prototyping.
 
-The specification is intentionally incomplete. Syntax acceptance cases exist, but examples remain non-executable design sketches until a compiler and semantic/execution conformance tests exist.
+The specification is intentionally incomplete. Syntax acceptance and scalar arithmetic reference tests exist, but examples remain non-executable design sketches until an integrated compiler and program-level conformance tests exist.
