@@ -25,7 +25,12 @@ Status: design stage. Milestones are ordered by dependency, not calendar promise
 - Draft 0.0.3 specifies contextual literal typing, no implicit promotions, signed minimum literals, Boolean comparisons, overflow and division/remainder traps, binding scope, function types and diagnostic categories.
 - Added a scalar oracle and exhaustive i8/u8 binary-operation checks, plus wider-type boundary tests. This is not an integrated source type checker.
 
-**Next increment:** Week 3: memory model and safety design, including layout, ownership/lifetime alternatives, aliasing, arrays, raw pointers, MMIO and unsafe boundaries. M0 remains in progress.
+### Week 3 (2026-12-30): memory model and safety design
+
+- Draft 0.0.4 adds a candidate native layout, bounded-array semantics, whole-object loan discipline, lifetimes, unsafe/raw-pointer obligations, MMIO and DMA design. The grammar is unchanged; ownership and ABI remain open.
+- Added a layout, scalar representation, bounds and borrow-state reference oracle with tests. It does not implement source-level ownership or memory safety.
+
+**Next increment:** Week 4: compiler architecture design (implementation-language/backend trade-offs, frontend/AST interfaces, typed IR, checked arithmetic lowering, diagnostics, host target and conformance plan). Preserve open systems-core decisions; start with the existing scalar subset. M0 remains in progress pending specification review.
 
 ## Initial release criteria (v0.1.0, proposed)
 
