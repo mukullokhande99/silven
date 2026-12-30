@@ -1,6 +1,6 @@
 # Silven language specification
 
-**Status:** Working draft 0.0.3 (2026-12-30). Proposed semantics, not an implemented or stable standard.
+**Status:** Working draft 0.0.4 (2026-12-30). Proposed semantics, not an implemented or stable standard.
 
 ## 1. Scope
 
@@ -8,7 +8,7 @@ Silven is a statically typed, ahead-of-time compiled systems language. It target
 
 ## 2. Source and lexical conventions
 
-The core syntax profile in draft 0.0.2 is fixed for the first frontend prototype. Future revisions may add syntax; semantic issues below remain open.
+The core syntax profile in draft 0.0.2 is fixed for the first frontend prototype. Future revisions may add syntax. The scalar rules in Section 4 remain unchanged; memory design in Section 5 is a proposal.
 
 - Source files use `.slvn`, encoded as UTF-8 without a byte-order mark. Outside comments, tokens and whitespace are ASCII.
 - Whitespace is space, tab, CR or LF. It may separate tokens, but not split a token. `//` comments run to CR, LF or end of file and act as whitespace. Block comments are not supported.
@@ -158,9 +158,11 @@ The initial frontend should report source locations with stable diagnostic categ
 
 Unsupported operators are rejected by the grammar; the scalar API also reports E_OPERATOR for unsupported operations. The [scalar arithmetic oracle](../semantics/README.md) makes value-domain, contextual type selection, literal and arithmetic rules independently testable, but is not a source-level semantic checker. Name, scope, call, return and whole-program diagnostics are specifications only until the frontend milestone.
 
-## 5. Memory and interoperability direction
+## 5. Memory and interoperability design (proposal)
 
-Later drafts must define references, lifetime and aliasing rules, arrays and bounds, allocation, layout, raw pointers, unsafe operations and C ABI interoperability. Safe operations should not permit dangling references or unchecked memory access. Raw pointer dereference, foreign calls with unverified contracts and MMIO require explicit unsafe boundaries. No claim of memory safety is made until these rules are implemented and tested.
+Week 3 develops a candidate memory model in [memory-model.md](memory-model.md). It distinguishes logical types from native layout, defines candidate scalar encoding and layout calculations, bounds checks, whole-object shared/exclusive loan rules, storage and lifetime boundaries, and outlines explicit unsafe/raw-pointer, MMIO and DMA contracts. The [reference memory oracle](../semantics/reference_memory.py) tests selected rules without allocating real storage or compiling memory operations.
+
+The current grammar and scalar semantics are unchanged. The proposed native profiles are not platform C ABIs; references, arrays, records, pointers, allocators, unsafe syntax, target-specific layouts, and concurrency are not yet source-language features. Ownership and aliasing alternatives require review and frontend experiments before adoption. No memory safety or hardware-access guarantee is claimed.
 
 ## 6. Hardware-aware extension direction
 
@@ -174,4 +176,4 @@ Potential extensions include exact-width integer types, explicit packed vectors,
 - Floating-point semantics, SIMD layout, concurrency and atomics.
 - Backend and implementation-language choice after prototyping.
 
-The specification is intentionally incomplete. Syntax acceptance and scalar arithmetic reference tests exist, but examples remain non-executable design sketches until an integrated compiler and program-level conformance tests exist.
+The specification is intentionally incomplete. Syntax acceptance, scalar arithmetic and selected proposed memory rules have reference tests, but examples remain non-executable design sketches until an integrated compiler and program-level conformance tests exist.
