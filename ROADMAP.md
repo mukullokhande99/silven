@@ -12,6 +12,16 @@ Status: design stage. Milestones are ordered by dependency, not calendar promise
 | M5: Transprecision | Exact-width integers, packed vectors, selected numeric formats | Bit-accurate reference tests and software/hardware comparisons |
 | M6: Heterogeneous | Explicit target capabilities, address spaces, accelerator interfaces | Correct fallback or diagnostic and reproducible performance comparisons |
 
+## Progress log
+
+### Week 1 (2026-12-30): core syntax and grammar
+
+- Draft 0.0.2 specifies lexical rules, reserved words, integer literals, grammar, precedence, associativity, and syntax boundaries.
+- Added a lightweight executable syntax reference and positive/negative acceptance cases; this is not the production compiler.
+- Added example .slvn source programs.
+
+**Next increment:** Week 2: type rules and arithmetic semantics, especially contextual literal typing, signed minimum, checked overflow, comparisons and semantic diagnostics. Memory model and compiler architecture follow. M0 remains in progress until the specification is reviewed and remaining core issues are resolved.
+
 ## Initial release criteria (v0.1.0, proposed)
 
 - Documented, reproducible compiler build and CLI.
