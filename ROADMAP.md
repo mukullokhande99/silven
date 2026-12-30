@@ -20,7 +20,12 @@ Status: design stage. Milestones are ordered by dependency, not calendar promise
 - Added a lightweight executable syntax reference and positive/negative acceptance cases; this is not the production compiler.
 - Added example .slvn source programs.
 
-**Next increment:** Week 2: type rules and arithmetic semantics, especially contextual literal typing, signed minimum, checked overflow, comparisons and semantic diagnostics. Memory model and compiler architecture follow. M0 remains in progress until the specification is reviewed and remaining core issues are resolved.
+### Week 2 (2026-12-30): scalar type and arithmetic semantics
+
+- Draft 0.0.3 specifies contextual literal typing, no implicit promotions, signed minimum literals, Boolean comparisons, overflow and division/remainder traps, binding scope, function types and diagnostic categories.
+- Added a scalar oracle and exhaustive i8/u8 binary-operation checks, plus wider-type boundary tests. This is not an integrated source type checker.
+
+**Next increment:** Week 3: memory model and safety design, including layout, ownership/lifetime alternatives, aliasing, arrays, raw pointers, MMIO and unsafe boundaries. M0 remains in progress.
 
 ## Initial release criteria (v0.1.0, proposed)
 
