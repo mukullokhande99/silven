@@ -1,13 +1,14 @@
 # Compiler architecture (proposal 0.0.5)
 
-**Status:** Week 4 design and executable scalar IR prototype. No production frontend, LLVM backend, native executable, stable IR format, or target ABI is implemented. The source grammar and scalar semantics from previous drafts are unchanged.
+**Status:** Week 4 design and executable scalar IR prototype. Week 5 and 6 implemented the native lexer and scalar parser; the typed AST, semantic checker, LLVM backend, generated native executable, stable IR format and target ABI are not implemented. The source grammar and scalar semantics from previous drafts are unchanged.
 
 ## 1. Pipeline and design boundary
 
 ```
 .slvn source
   -> lexer (token + source span)
-  -> parser (syntactic AST + source spans)
+  -> parser (syntax tree + source spans)
+  -> AST construction (planned normalized syntax representation)
   -> name resolution (function table, lexical scope)
   -> type checking (typed AST, contextual literals, control-flow checks)
   -> scalar Silven IR (verified typed control-flow graph)
