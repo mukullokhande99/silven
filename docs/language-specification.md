@@ -1,6 +1,6 @@
 # Silven language specification
 
-**Status:** Working draft 0.0.4 (2026-12-30). Proposed semantics, not an implemented or stable standard.
+**Status:** Working draft 0.0.5 (2026-12-30). Proposed semantics, not an implemented or stable standard.
 
 ## 1. Scope
 
@@ -168,7 +168,11 @@ The current grammar and scalar semantics are unchanged. The proposed native prof
 
 Potential extensions include exact-width integer types, explicit packed vectors, fixed-point and custom floating formats, address spaces and accelerator operations. Numerical formats require precise encoding, rounding, exceptional values and conversion specifications. Mapping to instructions or accelerators must preserve the specified semantics; unsupported operations need a correct software fallback or a compile-time diagnostic. Target-specific features must be discoverable and optional.
 
-## 7. Open design issues
+## 7. Compiler architecture proposal
+
+See [compiler-architecture.md](compiler-architecture.md) for the proposed pipeline, backend-independent scalar IR, checked-arithmetic lowering contract and compiler validation plan. The in-memory Python IR verifier and executor validate typed control-flow graphs but do not accept Silven source or generate machine code. No new source-language features are introduced in this draft.
+
+## 8. Open design issues
 
 - Ownership/borrowing versus alternative lifetime systems.
 - Trap handling in freestanding builds, and proof-based check elimination.
