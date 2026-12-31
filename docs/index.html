@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Learn and experiment with Silven, an open-source hardware-aware systems programming language.">
+  <title>Silven | Hardware-aware systems language</title><link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Main navigation"><a class="brand" href="index.html" aria-current="page"><span class="mark">S</span> Silven</a><ul><li><a href="learn.html">Learn</a></li><li><a href="playground.html">Playground</a></li><li><a href="https://github.com/mukullokhande99/silven">GitHub ↗</a></li></ul></nav></header>
+<main id="main" class="wrap">
+  <div class="hero">
+    <div><div class="eyebrow">PRE-ALPHA · SCALAR PROFILE v0.0.10</div><h1>Systems code.<br>Explicit by design.</h1>
+    <p class="lead">Silven is an open-source, hardware-aware programming language exploring a modern successor to C. Start with exact-width integers, explicit types, and checked arithmetic.</p>
+    <div class="actions"><a class="button" href="playground.html">Try Silven</a><a class="button secondary" href="learn.html">Read the guide</a></div></div>
+    <div class="code-card"><div class="code-head"><span>main.slvn</span><span>Silven</span></div><pre><code><span class="kw">fn</span> add(a: <span class="ty">i32</span>, b: <span class="ty">i32</span>) -&gt; <span class="ty">i32</span> {
+    <span class="kw">return</span> a + b;
+}
+
+<span class="kw">fn</span> main() -&gt; <span class="ty">i32</span> {
+    <span class="kw">let</span> answer: <span class="ty">i32</span> = add(<span class="num">20</span>, <span class="num">22</span>);
+    <span class="kw">return</span> answer;
+}</code></pre><div class="output">Return value: i32: 42</div></div>
+  </div>
+  <div class="features"><article class="feature"><h3>Precise scalar types</h3><p>Signed and unsigned 8-, 16-, 32- and 64-bit integers, plus a distinct Boolean type.</p></article><article class="feature"><h3>Checked operations</h3><p>Overflow and invalid division trap. No implicit widening, narrowing or signedness conversion.</p></article><article class="feature"><h3>Explore in your browser</h3><p>Run small programs in a bounded local interpreter. No server or native executable required.</p></article></div>
+  <section class="section"><h2>What works today</h2><p>The scalar core supports functions, explicit bindings, assignments, calls, branches, loops and checked integer arithmetic. The C++ frontend parses and type-checks source, then lowers it to typed IR for a Python reference interpreter.</p><p><strong>Not implemented as language features yet:</strong> arrays, pointers, ownership, C interoperability, MMIO, SIMD, native code generation and RISC-V support. These are design directions, not available features.</p><a href="https://github.com/mukullokhande99/silven/blob/master/ROADMAP.md">Read the core development roadmap ↗</a></section>
+  <section class="section"><h2>Get started locally</h2><pre class="terminal"><code>git clone https://github.com/mukullokhande99/silven.git
+cd silven
+make
+python3 -m compiler.run_ir examples/arithmetic.slvn</code></pre><p class="muted">Requires a C++17 compiler, GNU Make and Python 3.10+. The existing example returns <code>i32: 0</code>.</p><a href="learn.html#local">Full local setup and commands</a></section>
+  <section class="section"><h2>Help shape Silven</h2><p>The specification and implementation are open for review. Propose changes with examples, trade-offs and conformance tests.</p><a href="https://github.com/mukullokhande99/silven/blob/master/CONTRIBUTING.md">Contribution guide ↗</a></section>
+</main>
+<footer><div class="wrap"><span>Silven · Apache-2.0 · Experimental language</span><a href="https://github.com/mukullokhande99/silven/blob/master/LICENSE">License</a></div></footer>
+</body></html>

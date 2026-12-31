@@ -55,6 +55,8 @@ make test-ir
 
 ## Documentation
 
+- [User ecosystem site and playground](docs/index.html) (serve locally with `python3 -m http.server 8000 --directory docs`; see [deployment and tests](docs/user-ecosystem.md)).
+
 - [Design philosophy](docs/design-philosophy.md)
 - [Language specification (working draft)](docs/language-specification.md)
 - [Development roadmap](ROADMAP.md)

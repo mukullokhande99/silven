@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Learn Silven</title><link rel="stylesheet" href="assets/style.css"></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Main navigation"><a class="brand" href="index.html"><span class="mark">S</span> Silven</a><ul><li><a href="learn.html" aria-current="page">Learn</a></li><li><a href="playground.html">Playground</a></li><li><a href="https://github.com/mukullokhande99/silven">GitHub ↗</a></li></ul></nav></header>
+<main id="main" class="wrap"><div class="doc-grid">
+<aside class="toc" aria-label="Guide contents"><strong>On this page</strong><a href="#first">First program</a><a href="#types">Types and bindings</a><a href="#arithmetic">Arithmetic</a><a href="#control">Control flow</a><a href="#diagnostics">Diagnostics</a><a href="#local">Local setup</a><a href="#contribute">Contribute</a></aside>
+<article class="article"><h1>Learn Silven</h1><p class="lead">A practical guide to the implemented scalar profile. Follow the examples in the browser or with the local compiler.</p>
+<section id="first"><h2>Your first program</h2><pre><code>fn main() -&gt; i32 {
+    return 42;
+}</code></pre><p>Save source as <code>main.slvn</code>. Functions begin with <code>fn</code>, parameters have explicit types, the arrow specifies the result type, and statements end in semicolons. The hosted entry point is <code>fn main() -&gt; i32</code>.</p><p>The runner displays the typed return value <code>i32: 42</code>, not console output. Printing and a standard I/O library are not supported yet.</p><a class="button" href="playground.html?example=first">Run this example</a></section>
+<section id="types"><h2>Types and bindings</h2><p>Silven integers have exactly specified value domains; storage and ABI are separate, proposed topics.</p><div class="table-wrap"><table><thead><tr><th>Type</th><th>Value range</th></tr></thead><tbody><tr><td><code>bool</code></td><td>true or false</td></tr><tr><td><code>i8 / u8</code></td><td>−128…127 / 0…255</td></tr><tr><td><code>i16 / u16</code></td><td>−32,768…32,767 / 0…65,535</td></tr><tr><td><code>i32 / u32</code></td><td>−2³¹…2³¹−1 / 0…2³²−1</td></tr><tr><td><code>i64 / u64</code></td><td>−2⁶³…2⁶³−1 / 0…2⁶⁴−1</td></tr></tbody></table></div><pre><code>fn main() -&gt; i32 {
+    let base: i32 = 40;
+    var count: i32 = 1;
+    count = count + 1;
+    return base + count;
+}</code></pre><p><code>let</code> and parameters are immutable; <code>var</code> is mutable. Each binding needs an explicit type and initializer. Bindings are scoped to a block; visible names cannot be shadowed. Decimal, hex (<code>0x2a</code>) and binary (<code>0b101010</code>) literals use contextual types. There are no implicit conversions.</p><a href="playground.html?example=bindings">Try mutable bindings</a></section>
+<section id="arithmetic"><h2>Checked arithmetic</h2><p>Supported: <code>+ - * / %</code>, unary <code>-</code> for signed types, <code>== != &lt; &lt;= &gt; &gt;=</code> for integers and <code>! == !=</code> for Booleans. Division truncates toward zero. Multiplication precedes addition; comparisons have one precedence level and may not be chained.</p><pre><code>fn main() -&gt; i32 {
+    let x: i8 = 127 + 1;
+    return 0;
+}</code></pre><p>This program is well typed but traps with <code>T_OVERFLOW</code> when run. By contrast, <code>let x: i8 = 128;</code> fails static checking with <code>E_RANGE</code>. <code>-128</code> is a valid i8 literal. Division or remainder by zero traps; signed minimum divided or reduced modulo −1 also traps.</p><a href="playground.html?example=overflow">Observe the overflow trap</a></section>
+<section id="control"><h2>Functions, branches and loops</h2><pre><code>fn sum_to(n: i32) -&gt; i32 {
+    var i: i32 = 1;
+    var total: i32 = 0;
+    while (i &lt;= n) {
+        total = total + i;
+        i = i + 1;
+    }
+    return total;
+}
+
+fn main() -&gt; i32 {
+    if (sum_to(10) == 55) {
+        return 55;
+    } else {
+        return 0;
+    }
+}</code></pre><p>Conditions must be Boolean. Braces and parentheses are required for control flow. Calls evaluate arguments left to right. Forward calls and recursion work. Every function needs a guaranteed return; an if/else with two returning arms is sufficient, but a while loop alone is not.</p><a href="playground.html?example=loop">Run the loop</a></section>
+<section id="diagnostics"><h2>Understand diagnostics</h2><div class="table-wrap"><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody><tr><td>E_LITERAL</td><td>Malformed integer token</td></tr><tr><td>E_TYPE / E_RANGE</td><td>Incompatible types / literal outside its value domain</td></tr><tr><td>E_NAME / E_MUT</td><td>Invalid name, duplicate or shadowing binding / immutable assignment</td></tr><tr><td>E_ARITY / E_RETURN / E_ENTRY</td><td>Argument count / possible missing return / invalid main</td></tr><tr><td>T_OVERFLOW / T_DIV_ZERO</td><td>Runtime arithmetic traps</td></tr><tr><td>P_LIMIT</td><td>Browser playground resource limit, not a language trap</td></tr></tbody></table></div><p class="note">The browser uses a separate experimental frontend and interpreter. Its diagnostic text, limits and syntax-error categories may differ from the native frontend; the specification and repository reference remain authoritative.</p></section>
+<section id="local"><h2>Install and experiment locally</h2><p>Install a C++17 compiler, GNU Make and Python 3.10 or newer. Run these commands in your terminal:</p><pre><code>git clone https://github.com/mukullokhande99/silven.git
+cd silven
+make
+python3 -m compiler.run_ir examples/arithmetic.slvn
+build/silvenc --check examples/arithmetic.slvn
+build/silvenc --emit-ir examples/arithmetic.slvn
+make test
+make test-ir</code></pre><p>Use <code>--tokens</code>, <code>--parse</code> and <code>--ast</code> for frontend inspection. For your own program, replace the example path with your file. The Python runner executes verified source-lowered IR, not native machine code.</p><p>For the independent grammar reference, install <code>python3 -m pip install -r grammar/requirements.txt</code> and run <code>python3 -m unittest discover -s tests -v</code> after building.</p></section>
+<section id="contribute"><h2>Contribute and explore the specification</h2><ul><li><a href="https://github.com/mukullokhande99/silven/blob/master/docs/language-specification.md">Working language specification</a></li><li><a href="https://github.com/mukullokhande99/silven/blob/master/docs/source-to-ir.md">Source-to-IR design</a></li><li><a href="https://github.com/mukullokhande99/silven/blob/master/ROADMAP.md">Development roadmap</a></li><li><a href="https://github.com/mukullokhande99/silven/blob/master/CONTRIBUTING.md">Contribution guide</a></li></ul><p>Open an issue for a major design proposal. Include examples, negative cases and reproducible tests. Only contribute material you are authorized to publish under Apache-2.0.</p></section>
+</article></div></main><footer><div class="wrap"><span>Silven · Apache-2.0 · Experimental language</span><a href="index.html">Home</a></div></footer></body></html>

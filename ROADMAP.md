@@ -66,6 +66,14 @@ Status: early frontend implementation; systems design remains a proposal. Milest
 
 **Next increment:** Week 10: perform a focused hosted native backend/toolchain spike on verified scalar IR. Evaluate available LLVM toolchain or a carefully guarded alternative; compare return values and trap categories with the reference execution path before committing to a permanent backend or runtime ABI.
 
+## Parallel user ecosystem
+
+- Ecosystem Week 10 (2026-12-31): static documentation landing page and learning guide for the implemented scalar profile, including examples, types, diagnostics, setup and contributing.
+- Ecosystem Week 11 (2026-12-31): experimental bounded browser-local playground with editable source, seven examples, worker execution, exact-width checked BigInt arithmetic and diagnostics. The JavaScript implementation is independent of the native frontend. Local verification: 205 native/reference differential cases, four resource-limit cases and 35 local links/anchors/assets passed; full browser smoke test is included but was blocked by a missing Chromium executable in the development environment. See [ecosystem documentation](docs/user-ecosystem.md). GitHub Pages deployment requires repository configuration and verification.
+- Next ecosystem increment: expand interactive tutorials and evaluate a browser port of the canonical frontend, syntax highlighting and compiler inspection views.
+
+The core Week 10 native backend milestone is unchanged.
+
 ## Initial release criteria (v0.1.0, proposed)
 
 - Documented, reproducible compiler build and CLI.
