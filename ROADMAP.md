@@ -30,7 +30,12 @@ Status: design stage. Milestones are ordered by dependency, not calendar promise
 - Draft 0.0.4 adds a candidate native layout, bounded-array semantics, whole-object loan discipline, lifetimes, unsafe/raw-pointer obligations, MMIO and DMA design. The grammar is unchanged; ownership and ABI remain open.
 - Added a layout, scalar representation, bounds and borrow-state reference oracle with tests. It does not implement source-level ownership or memory safety.
 
-**Next increment:** Week 4: compiler architecture design (implementation-language/backend trade-offs, frontend/AST interfaces, typed IR, checked arithmetic lowering, diagnostics, host target and conformance plan). Preserve open systems-core decisions; start with the existing scalar subset. M0 remains in progress pending specification review.
+### Week 4 (2026-12-31): compiler architecture and typed IR
+
+- Draft 0.0.5 defines a proposed frontend, typed scalar block-argument IR, checked arithmetic lowering, diagnostics, target strategy and conformance plan.
+- Added an executable IR verifier/interpreter with typed arithmetic, calls, branches and loops. It does not compile source or emit native code. C++/LLVM is a proposed implementation stack pending a toolchain spike; memory design remains provisional.
+
+**Next increment:** Week 5: implement a production-oriented lexer for the existing scalar grammar, with source spans, token kinds, exact lexical rules, positive/negative tests and deterministic diagnostics. Do not repeat Week 4. M0 remains a working draft; frontend implementation may proceed against its scalar subset.
 
 ## Initial release criteria (v0.1.0, proposed)
 
