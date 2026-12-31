@@ -4,7 +4,7 @@
 
 Silven explores a modern successor to C for an era of heterogeneous computing. Its goals are low-level control, predictable execution costs, safety by default, explicit numerical precision, and incremental interoperability with existing C software.
 
-**Project status:** Pre-alpha; scalar compiler prototype development. The core syntax has an executable reference checker, and scalar arithmetic plus proposed memory rules have tested reference oracles; a typed scalar IR prototype verifies and executes both hand-built and source-lowered graphs. A native C++17 lexer, recursive-descent parser, normalized source-spanned AST, scalar semantic checker and source-to-IR lowering are implemented; no native code generation, executable release, or performance guarantee yet.
+**Project status:** Pre-alpha; scalar compiler prototype development. The core syntax has an executable reference checker, and scalar arithmetic plus proposed memory rules have tested reference oracles; a typed scalar IR prototype verifies and executes both hand-built and source-lowered graphs. A native C++17 lexer, recursive-descent parser, normalized source-spanned AST, scalar semantic checker and source-to-IR lowering are implemented; an experimental LLVM 19 hosted Linux x86-64 backend emits native executables; no stable release, memory-safety guarantee or performance guarantee yet.
 
 ## A first look
 
@@ -39,7 +39,7 @@ fn main() -> i32 {
 
 ## Build the frontend
 
-Requires a C++17 compiler and GNU Make. Reference execution and lowering tests also require Python 3.10 or newer. LLVM is not required yet.
+Requires a C++17 compiler and GNU Make. Reference execution and lowering tests also require Python 3.10 or newer. LLVM is not required for the frontend/reference path. The optional [native backend](docs/native-backend.md) needs LLVM 19 and a C linker.
 
 ```sh
 make
@@ -52,6 +52,15 @@ python3 -m compiler.run_ir examples/arithmetic.slvn
 make test
 make test-ir
 ```
+
+## Experimental native build
+
+```sh
+python3 -m compiler.build_native examples/arithmetic.slvn -o build/arithmetic-native
+./build/arithmetic-native
+```
+
+See [native backend](docs/native-backend.md) for setup, checked arithmetic, limitations and tests.
 
 ## Documentation
 

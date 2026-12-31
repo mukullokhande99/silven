@@ -64,7 +64,13 @@ Status: early frontend implementation; systems design remains a proposal. Milest
 - Added source-level lowering conformance tests covering all integer types and binary operators, direct minimum literals, trap order, scope, recursion, control flow, invalid source/IR, CLI and long expressions.
 - Local validation: 162 lexer, 38 parser, 16 AST and 87 semantic checks, 74 native/reference acceptance comparisons, and 32 Python unit tests (including 9 lowering tests) passed. Both example modules returned i32: 0. The 9 lowering tests also passed with a GCC undefined-behavior-sanitized compiler.
 
-**Next increment:** Week 10: perform a focused hosted native backend/toolchain spike on verified scalar IR. Evaluate available LLVM toolchain or a carefully guarded alternative; compare return values and trap categories with the reference execution path before committing to a permanent backend or runtime ABI.
+### Week 10 (2026-12-31): experimental LLVM native backend
+
+- Draft 0.0.11 adds verified scalar IR to textual LLVM IR lowering, exact-width values, block-argument phi nodes, checked arithmetic guards, calls, branches and loops. LLVM 19 C API adapter emits Linux x86-64 PIC objects; the host C linker produces standalone native executables with a minimal hosted runtime.
+- Tested LLVM 19.1.7 via its installed shared library (no Clang executable required). 72 source cases, 144 native executable runs at O0/O2, CLI failure/overwrite checks and existing regression suites passed: 162 lexer, 38 parser, 16 AST, 87 semantic checks, 74 parser/AST acceptance comparisons, 32 Python tests, 205 browser differential cases, four resource-limit cases and 35 link/asset checks.
+- This is a replaceable backend/toolchain spike, not a commitment to ctypes, a stable ABI, native memory safety or other targets. Native output is hosted and dynamically linked; native programs do not have the reference interpreter's resource budgets.
+
+**Next increment:** Week 11: broaden native conformance and optimization tests, integrate an ergonomic compiler build CLI, review hosted ABI/runtime and reproducibility, and evaluate additional target toolchains. Keep architecture choices independent of specific hardware projects.
 
 ## Parallel user ecosystem
 
@@ -72,7 +78,7 @@ Status: early frontend implementation; systems design remains a proposal. Milest
 - Ecosystem Week 11 (2026-12-31): experimental bounded browser-local playground with editable source, seven examples, worker execution, exact-width checked BigInt arithmetic and diagnostics. The JavaScript implementation is independent of the native frontend. Local verification: 205 native/reference differential cases, four resource-limit cases and 35 local links/anchors/assets passed; full browser smoke test is included but was blocked by a missing Chromium executable in the development environment. See [ecosystem documentation](docs/user-ecosystem.md). GitHub Pages deployment requires repository configuration and verification.
 - Next ecosystem increment: expand interactive tutorials and evaluate a browser port of the canonical frontend, syntax highlighting and compiler inspection views.
 
-The core Week 10 native backend milestone is unchanged.
+The core language track remains independent of the ecosystem track.
 
 ## Initial release criteria (v0.1.0, proposed)
 

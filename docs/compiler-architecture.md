@@ -1,6 +1,6 @@
 # Compiler architecture (proposal 0.0.5)
 
-**Status:** Week 4 design and executable scalar IR prototype. Weeks 5–9 implemented the native lexer, scalar parser, normalized untyped AST, scalar semantic checker with typed annotations and source-to-IR lowering; LLVM backend, generated native executable, stable IR format and target ABI are not implemented. The source grammar and scalar semantics from previous drafts are unchanged.
+**Status:** Week 4 design and executable scalar IR prototype. Weeks 5–9 implemented the native lexer, scalar parser, normalized untyped AST, scalar semantic checker with typed annotations and source-to-IR lowering; Week 10 adds an experimental LLVM 19 hosted Linux x86-64 backend and native executable generation. Stable IR format, permanent runtime ABI and other targets are not implemented. The source grammar and scalar semantics from previous drafts are unchanged.
 
 ## 1. Pipeline and design boundary
 
@@ -39,7 +39,7 @@ First candidate deployment profile: hosted x86-64 Linux. Next: freestanding RV32
 - AST: function, parameter, block, declaration (let/var), assignment, return, if, while, call, identifier, literal, unary and binary nodes. AST retains syntax and spans without premature literal coercion.
 - Typed AST: resolved symbols, explicit scalar types and typed literals; no implicit width conversion. Track mutable bindings and conservative returns. Invalid source produces diagnostics, not partial runnable IR.
 - IR module: typed functions containing blocks, with explicit block parameters, ordered instructions and one terminator. Verification is required before execution/lowering. Source spans on IR instructions are planned.
-- Backend interface: verified module + target profile -> object or structured diagnostic. No automatic reinterpretation of unsupported operations. Current CLI: silvenc --check and --check-executable perform static checking; --emit-ir emits the experimental JSON bridge. The Python reference runner executes verified source-lowered IR; native build remains a proposal.
+- Backend interface: verified module + target profile -> object or structured diagnostic. No automatic reinterpretation of unsupported operations. Current CLI: silvenc --check and --check-executable perform static checking; --emit-ir emits the experimental JSON bridge. The Python reference runner executes verified source-lowered IR; native build is available through the separate experimental Python driver.
 
 ## 4. Scalar IR v0 (in-memory prototype)
 
@@ -100,4 +100,4 @@ Do not add memory, SIMD, posit, custom FP, bit-width or accelerator operations t
 - [MLIR Language Reference](https://mlir.llvm.org/docs/LangRef/): dialects and conversion infrastructure.
 - [Executable IR reference](../compiler/reference_ir.py) and [tests](../tests/test_reference_ir.py).
 
-Next: evaluate a minimal hosted native backend/toolchain spike using verified scalar IR and checked operations. Keep the implementation stack and trap ABI reviewable.
+Week 10 implements the [hosted native backend spike](native-backend.md). Next: broaden native conformance, build integration and ABI/toolchain evaluation. Keep the implementation stack and trap ABI reviewable.
