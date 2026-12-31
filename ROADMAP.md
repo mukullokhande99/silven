@@ -1,6 +1,6 @@
 # Silven roadmap
 
-Status: design stage. Milestones are ordered by dependency, not calendar promises.
+Status: early frontend implementation; systems design remains a proposal. Milestones are ordered by dependency, not calendar promises.
 
 | Milestone | Deliverables | Exit criteria |
 | --- | --- | --- |
@@ -35,7 +35,13 @@ Status: design stage. Milestones are ordered by dependency, not calendar promise
 - Draft 0.0.5 defines a proposed frontend, typed scalar block-argument IR, checked arithmetic lowering, diagnostics, target strategy and conformance plan.
 - Added an executable IR verifier/interpreter with typed arithmetic, calls, branches and loops. It does not compile source or emit native code. C++/LLVM is a proposed implementation stack pending a toolchain spike; memory design remains provisional.
 
-**Next increment:** Week 5: implement a production-oriented lexer for the existing scalar grammar, with source spans, token kinds, exact lexical rules, positive/negative tests and deterministic diagnostics. Do not repeat Week 4. M0 remains a working draft; frontend implementation may proceed against its scalar subset.
+### Week 5 (2026-12-31): native lexer
+
+- Draft 0.0.6 adds documented lexical diagnostics and source spans without changing scalar syntax.
+- Implemented a standalone C++17 lexer and silvenc --tokens CLI, GNU Make build and native tests. The C++ frontend choice remains reviewable; LLVM is not yet required.
+- Verified native tokenization, lexical errors, Unicode comments and byte offsets; the prior Python reference suite still runs separately.
+
+**Next increment:** Week 6: implement a recursive-descent parser consuming the native lexer tokens and preserving source spans. Enforce the complete fixed scalar grammar; reject malformed expressions, declarations and control flow with deterministic diagnostics. Keep Week 7 AST/interface work coordinated with the parser rather than expanding language syntax.
 
 ## Initial release criteria (v0.1.0, proposed)
 
