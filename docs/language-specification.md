@@ -1,6 +1,6 @@
 # Silven language specification
 
-**Status:** Working draft 0.0.5 (2026-12-30). Proposed semantics, not an implemented or stable standard.
+**Status:** Working draft 0.0.6 (2026-12-31). Proposed semantics, not an implemented or stable standard.
 
 ## 1. Scope
 
@@ -16,6 +16,10 @@ The core syntax profile in draft 0.0.2 is fixed for the first frontend prototype
 - Integer literals are unsigned lexical tokens: decimal (`[0-9]+`), hexadecimal (`0[xX][0-9a-fA-F]+`), and binary (`0[bB][01]+`). Leading decimal zeroes are still decimal. An integer token cannot immediately precede an identifier character. Numeric separators, octal notation, suffixes and floating literals are not in the core.
 - A minus sign is a unary operator rather than part of a literal. Negative-literal range checking, including the most-negative signed value, is specified in Section 4.
 - Braces delimit blocks. Semicolons terminate declarations, assignments and returns. Parentheses are required for function parameters, call arguments and control-flow conditions. Multi-character operators (`-> == != <= >=`) are contiguous tokens.
+
+### Native lexer interface
+
+The C++17 lexer implements these lexical rules; see [lexer.md](lexer.md) for token kinds, byte spans, diagnostics and CLI documentation. Line and column numbers are one-based (byte columns); CRLF is one newline. Malformed UTF-8 and a leading BOM are rejected. Lexical success does not establish syntactic or semantic validity. No new source syntax is added.
 
 ## 3. Proposed core syntax
 
