@@ -1,6 +1,6 @@
 # Silven language specification
 
-**Status:** Working draft 0.0.7 (2026-12-31). Proposed semantics, not an implemented or stable standard.
+**Status:** Working draft 0.0.8 (2026-12-31). Proposed semantics, not an implemented or stable standard.
 
 ## 1. Scope
 
@@ -77,7 +77,7 @@ All comparisons have the same precedence in this draft. Unparenthesized chained 
 
 ### Reference conformance
 
-See [grammar/README.md](../grammar/README.md) for the executable syntax reference, its dependency, test procedure and limitations. See [examples](../examples) for .slvn source sketches. The [native parser](parser.md) consumes lexer tokens and produces a source-spanned syntax tree. It checks the complete scalar grammar; the Python checker remains a separate reference. A successful syntax check does not establish semantic validity or executability.
+See [grammar/README.md](../grammar/README.md) for the executable syntax reference, its dependency, test procedure and limitations. See [examples](../examples) for .slvn source sketches. The [native parser](parser.md) consumes lexer tokens and produces a source-spanned syntax tree. It checks the complete scalar grammar; the Python checker remains a separate reference. The [native AST layer](ast.md) normalizes syntax while retaining source spans, literal spellings and operation order. It remains untyped. A successful syntax check does not establish semantic validity or executability.
 
 ## 4. Core scalar type and execution semantics
 
