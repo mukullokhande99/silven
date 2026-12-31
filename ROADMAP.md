@@ -70,7 +70,13 @@ Status: early frontend implementation; systems design remains a proposal. Milest
 - Tested LLVM 19.1.7 via its installed shared library (no Clang executable required). 72 source cases, 144 native executable runs at O0/O2, CLI failure/overwrite checks and existing regression suites passed: 162 lexer, 38 parser, 16 AST, 87 semantic checks, 74 parser/AST acceptance comparisons, 32 Python tests, 205 browser differential cases, four resource-limit cases and 35 link/asset checks.
 - This is a replaceable backend/toolchain spike, not a commitment to ctypes, a stable ABI, native memory safety or other targets. Native output is hosted and dynamically linked; native programs do not have the reference interpreter's resource budgets.
 
-**Next increment:** Week 11: broaden native conformance and optimization tests, integrate an ergonomic compiler build CLI, review hosted ABI/runtime and reproducibility, and evaluate additional target toolchains. Keep architecture choices independent of specific hardware projects.
+### Week 11 (2026-12-31): native conformance and compiler CLI
+
+- Draft 0.0.12 retains the scalar semantics. Added root `./silven` launcher, doctor, frontend/reference commands and native artifact selection (executable, LLVM text, object and assembly). LLVM O0/O1/O2/O3 supported; prior entry points remain compatible.
+- Independent dynamic-input arithmetic oracle: 1,112 source-level value/trap cases matched the IR interpreter and 4,448 native executions across four optimization levels. 32 identical repeat object builds matched locally. Existing 72 source cases/144 native O0/O2 executions, CLI smoke checks and frontend/playground regression suites passed.
+- Reviewed the private hosted runtime convention and detected LLVM X86/AArch64/RISCV initialization symbols. Cross-linkers and emulators were absent; only Linux x86-64 is tested/supported. No permanent ABI, portability or performance claims.
+
+**Next increment:** Week 12: evaluate optimization behavior, code-size/performance baseline measurements and trap-preservation tests; review portable backend integration and CI. Keep checks and semantics intact, and defer structural memory features to their scoped milestone.
 
 ## Parallel user ecosystem
 

@@ -8,29 +8,36 @@ import platform
 class LLVMError(RuntimeError):
     pass
 
-def emit_object(ir, output, opt=0):
-    if platform.machine() not in ("x86_64","AMD64") or platform.system() != "Linux":
-        raise LLVMError("this prototype supports hosted Linux x86-64 only")
-    if opt not in (0,2):
-        raise LLVMError("supported optimization levels: 0, 2")
+def load_llvm():
+    """Locate and validate the selected LLVM shared library (no initialization)."""
     library=os.environ.get("SILVEN_LLVM_LIB") or ctypes.util.find_library("LLVM-19") or ctypes.util.find_library("LLVM")
     if not library:
         raise LLVMError("LLVM 19 shared library not found; set SILVEN_LLVM_LIB")
     try:
         lib=C.CDLL(library)
-    except OSError as e:
+        version=lib.LLVMGetVersion
+        version.restype=None
+        version.argtypes=[C.POINTER(C.c_uint)]*3
+        major,minor,patch=C.c_uint(),C.c_uint(),C.c_uint()
+        version(C.byref(major),C.byref(minor),C.byref(patch))
+    except (OSError, AttributeError) as e:
         raise LLVMError(str(e)) from e
+    if major.value!=19:
+        raise LLVMError(f"LLVM 19 required for this spike; found {major.value}")
+    return lib,f"{major.value}.{minor.value}.{patch.value}"
+
+def emit_object(ir, output, opt=0, *, assembly=False):
+    if platform.machine() not in ("x86_64","AMD64") or platform.system() != "Linux":
+        raise LLVMError("this prototype supports hosted Linux x86-64 only")
+    if opt not in (0,1,2,3):
+        raise LLVMError("supported optimization levels: 0, 1, 2, 3")
+    lib,version=load_llvm()
     P=C.c_void_p; S=C.c_char_p; I=C.c_int; U=C.c_uint; PP=C.POINTER(P)
     def bind(name,result,*args):
         try: fn=getattr(lib,name)
         except AttributeError as e: raise LLVMError(f"missing LLVM C API {name}") from e
         fn.restype=result; fn.argtypes=list(args)
         return fn
-    version=bind("LLVMGetVersion",None,C.POINTER(U),C.POINTER(U),C.POINTER(U))
-    major,minor,patch=U(),U(),U()
-    version(C.byref(major),C.byref(minor),C.byref(patch))
-    if major.value!=19:
-        raise LLVMError(f"LLVM 19 required for this spike; found {major.value}")
     for suffix in ("TargetInfo","Target","TargetMC","AsmPrinter"):
         bind("LLVMInitializeX86"+suffix,None)()
     dispose_message=bind("LLVMDisposeMessage",None,P)
@@ -66,10 +73,10 @@ def emit_object(ir, output, opt=0):
         layoutstr=bind("LLVMCopyStringRepOfTargetData",P,P)(layout)
         try: bind("LLVMSetDataLayout",None,P,S)(module,C.string_at(layoutstr))
         finally: dispose_message(layoutstr)
-        if opt==2:
+        if opt:
             opts=bind("LLVMCreatePassBuilderOptions",P)()
             try:
-                error=bind("LLVMRunPasses",P,P,S,P,P)(module,b"default<O2>",machine,opts)
+                error=bind("LLVMRunPasses",P,P,S,P,P)(module,f"default<O{opt}>".encode(),machine,opts)
                 if error:
                     p=bind("LLVMGetErrorMessage",P,P)(error)
                     try: raise LLVMError(C.string_at(p).decode("utf-8","replace"))
@@ -77,8 +84,8 @@ def emit_object(ir, output, opt=0):
             finally: bind("LLVMDisposePassBuilderOptions",None,P)(opts)
             msg=P();check(verify(module,2,C.byref(msg)),msg,"post-opt verify")
         msg=P()
-        check(bind("LLVMTargetMachineEmitToFile",I,P,P,S,I,PP)(machine,module,os.fsencode(output),1,C.byref(msg)),msg,"object emission")
-        return f"{major.value}.{minor.value}.{patch.value}"
+        check(bind("LLVMTargetMachineEmitToFile",I,P,P,S,I,PP)(machine,module,os.fsencode(output),0 if assembly else 1,C.byref(msg)),msg,"target emission")
+        return version
     finally:
         if layout: dispose_layout(layout)
         if machine: dispose_machine(machine)

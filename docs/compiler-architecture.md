@@ -39,7 +39,7 @@ First candidate deployment profile: hosted x86-64 Linux. Next: freestanding RV32
 - AST: function, parameter, block, declaration (let/var), assignment, return, if, while, call, identifier, literal, unary and binary nodes. AST retains syntax and spans without premature literal coercion.
 - Typed AST: resolved symbols, explicit scalar types and typed literals; no implicit width conversion. Track mutable bindings and conservative returns. Invalid source produces diagnostics, not partial runnable IR.
 - IR module: typed functions containing blocks, with explicit block parameters, ordered instructions and one terminator. Verification is required before execution/lowering. Source spans on IR instructions are planned.
-- Backend interface: verified module + target profile -> object or structured diagnostic. No automatic reinterpretation of unsupported operations. Current CLI: silvenc --check and --check-executable perform static checking; --emit-ir emits the experimental JSON bridge. The Python reference runner executes verified source-lowered IR; native build is available through the separate experimental Python driver.
+- Backend interface: verified module + target profile -> object or structured diagnostic. No automatic reinterpretation of unsupported operations. Current CLI: silvenc --check and --check-executable perform static checking; --emit-ir emits the experimental JSON bridge. The Python reference runner executes verified source-lowered IR; native build is available through the experimental `./silven build` launcher (Python driver, LLVM 19).
 
 ## 4. Scalar IR v0 (in-memory prototype)
 
@@ -100,4 +100,4 @@ Do not add memory, SIMD, posit, custom FP, bit-width or accelerator operations t
 - [MLIR Language Reference](https://mlir.llvm.org/docs/LangRef/): dialects and conversion infrastructure.
 - [Executable IR reference](../compiler/reference_ir.py) and [tests](../tests/test_reference_ir.py).
 
-Week 10 implements the [hosted native backend spike](native-backend.md). Next: broaden native conformance, build integration and ABI/toolchain evaluation. Keep the implementation stack and trap ABI reviewable.
+Week 10 implements the [hosted native backend spike](native-backend.md). Week 11 adds the user-facing CLI, O0–O3 dynamic native conformance and toolchain discovery; next, evaluate optimization behavior and reproducibility. Keep the implementation stack and trap ABI reviewable.

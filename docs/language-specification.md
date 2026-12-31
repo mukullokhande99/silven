@@ -1,6 +1,6 @@
 # Silven language specification
 
-**Status:** Working draft 0.0.11 (2026-12-31). Proposed semantics, not an implemented or stable standard.
+**Status:** Working draft 0.0.12 (2026-12-31). Proposed semantics, not an implemented or stable standard.
 
 ## 1. Scope
 

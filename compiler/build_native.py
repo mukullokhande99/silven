@@ -13,14 +13,20 @@ from compiler.reference_ir import IRValidationError
 
 ROOT=Path(__file__).resolve().parents[1]
 
-def main():
-    p=argparse.ArgumentParser(description=__doc__)
+def main(argv=None):
+    p=argparse.ArgumentParser(prog="silven build" if argv is not None else None,description=__doc__)
     p.add_argument("source",type=Path)
     p.add_argument("-o", "--output", type=Path,required=True)
-    p.add_argument("-O",type=int,choices=(0,2),default=0)
-    p.add_argument("--emit-llvm",action="store_true",help="write LLVM IR instead of executable")
+    p.add_argument("-O",type=int,choices=(0,1,2,3),default=0)
+    kind=p.add_mutually_exclusive_group()
+    kind.add_argument("--emit",choices=("exe","object","asm","llvm"),default="exe",
+                      help="select executable, object, assembly, or unoptimized LLVM IR")
+    kind.add_argument("--emit-llvm",action="store_const",const="llvm",dest="emit",
+                      help="compatibility alias for --emit llvm")
     p.add_argument("--compiler",type=Path,default=ROOT/"build/silvenc")
-    args=p.parse_args()
+    args=p.parse_args(argv)
+    if args.emit=="llvm" and args.O!=0:
+        p.error("--emit llvm shows unoptimized IR; use -O0")
     if args.source.resolve()==args.output.resolve():
         p.error("output must differ from source")
     if args.output.exists():
@@ -30,13 +36,20 @@ def main():
         if lower.returncode:
             sys.stderr.write(lower.stderr); return 1
         ir=emit_llvm(load_ir(lower.stdout))
-        if args.emit_llvm:
-            # exclusive creation avoids clobbering an existing file.
-            with args.output.open("x") as stream: stream.write(ir)
+        if args.emit=="llvm":
+            with tempfile.TemporaryDirectory(dir=args.output.resolve().parent) as tmp:
+                text=Path(tmp)/"program.ll"
+                text.write_text(ir,encoding="utf-8")
+                os.link(text,args.output)
             return 0
         # Build in a private temporary directory on the destination filesystem.
         with tempfile.TemporaryDirectory(dir=args.output.resolve().parent) as tmp:
             obj=Path(tmp)/"program.o"; exe=Path(tmp)/"program"
+            if args.emit in ("object","asm"):
+                version=emit_object(ir,obj,args.O,assembly=args.emit=="asm")
+                os.link(obj,args.output)
+                print(f"built {args.output} (LLVM {version}, -O{args.O}, {args.emit})")
+                return 0
             version=emit_object(ir,obj,args.O)
             r=subprocess.run(["cc","-std=c11",str(ROOT/"runtime/host.c"),str(obj),"-o",str(exe)],capture_output=True,text=True)
             if r.returncode:

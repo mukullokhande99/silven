@@ -56,11 +56,12 @@ make test-ir
 ## Experimental native build
 
 ```sh
-python3 -m compiler.build_native examples/arithmetic.slvn -o build/arithmetic-native
+./silven doctor
+./silven build examples/arithmetic.slvn -o build/arithmetic-native
 ./build/arithmetic-native
 ```
 
-See [native backend](docs/native-backend.md) for setup, checked arithmetic, limitations and tests.
+Use `./silven build --help` to select native executable, object, assembly or LLVM IR. Run `make test-native` for native conformance. See [native backend](docs/native-backend.md) for setup, checked arithmetic, limitations and tests.
 
 ## Documentation
 

@@ -4,7 +4,7 @@ CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror
 CPPFLAGS += -Icompiler
 BUILD := build
 
-.PHONY: all test test-ir clean
+.PHONY: all test test-ir test-native clean
 all: $(BUILD)/silvenc
 
 $(BUILD):
@@ -45,6 +45,11 @@ test: $(BUILD)/silvenc $(BUILD)/test_lexer $(BUILD)/test_parser $(BUILD)/test_as
 
 test-ir: $(BUILD)/silvenc
 	python3 -m unittest discover -s tests -p test_lowering.py -v
+
+test-native: $(BUILD)/silvenc
+	python3 tests/check_native.py
+	python3 tests/check_native_dynamic.py
+	python3 tests/check_cli.py
 
 clean:
 	rm -f $(BUILD)/silvenc $(BUILD)/test_lexer $(BUILD)/test_parser $(BUILD)/test_ast $(BUILD)/test_semantic
