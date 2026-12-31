@@ -4,7 +4,7 @@
 
 Silven explores a modern successor to C for an era of heterogeneous computing. Its goals are low-level control, predictable execution costs, safety by default, explicit numerical precision, and incremental interoperability with existing C software.
 
-**Project status:** Pre-alpha; design and specification only. The core syntax has an executable reference checker, and scalar arithmetic plus proposed memory rules have tested reference oracles; there is no production compiler, executable release, or performance guarantee yet.
+**Project status:** Pre-alpha; design and specification only. The core syntax has an executable reference checker, and scalar arithmetic plus proposed memory rules have tested reference oracles; a typed scalar IR prototype verifies and executes hand-built graphs. There is no production compiler, executable release, or performance guarantee yet.
 
 ## A first look
 
@@ -45,6 +45,7 @@ fn main() -> i32 {
 - [Syntax reference and tests](grammar/README.md)
 - [Scalar semantics reference](semantics/README.md)
 - [Memory model and safety proposal](docs/memory-model.md)
+- [Compiler architecture and typed IR proposal](docs/compiler-architecture.md)
 - [Example source programs](examples)
 - [Contributing](CONTRIBUTING.md)
 
