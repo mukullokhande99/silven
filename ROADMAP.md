@@ -41,7 +41,12 @@ Status: early frontend implementation; systems design remains a proposal. Milest
 - Implemented a standalone C++17 lexer and silvenc --tokens CLI, GNU Make build and native tests. The C++ frontend choice remains reviewable; LLVM is not yet required.
 - Verified native tokenization, lexical errors, Unicode comments and byte offsets; the prior Python reference suite still runs separately.
 
-**Next increment:** Week 6: implement a recursive-descent parser consuming the native lexer tokens and preserving source spans. Enforce the complete fixed scalar grammar; reject malformed expressions, declarations and control flow with deterministic diagnostics. Keep Week 7 AST/interface work coordinated with the parser rather than expanding language syntax.
+### Week 6 (2026-12-31): native scalar parser
+
+- Draft 0.0.7 connects the C++17 lexer to a recursive-descent parser and source-spanned syntax tree, preserving the fixed scalar grammar and precedence.
+- Added silvenc --parse, native structural/negative tests, and a comparison script for the Week 1 grammar fixtures and examples. No integrated semantic checks or code generation yet.
+
+**Next increment:** Week 7: formalize the AST interface and lower the parser syntax tree into a normalized, source-spanned AST; add deterministic AST dumps, node invariants and structural conformance tests. Keep grouped-literal semantics and lexical diagnostics intact. Then Week 8: source-level name resolution and type checking.
 
 ## Initial release criteria (v0.1.0, proposed)
 
