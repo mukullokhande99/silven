@@ -19,7 +19,7 @@ python -m pip install -r grammar/requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-The executable named silvenc is currently a token-dump utility. It does not parse, type-check, compile, link or execute .slvn source. No LLVM dependency has been selected or installed by this milestone.
+The --tokens command remains a token-dump utility. Week 6 added --parse (see [parser.md](parser.md)); silvenc does not yet type-check, compile, link or execute .slvn source. No LLVM dependency has been selected or installed by this milestone.
 
 ## Interface
 
@@ -28,7 +28,7 @@ The executable named silvenc is currently a token-dump utility. It does not pars
 - The returned stream always ends with one End token (empty lexeme, zero-width span at source end). Whitespace and comments are not returned as tokens. An error aborts lexing without a partial token stream.
 - Token spans use 0-based byte offsets [begin,end), 1-based line and byte column; tabs advance one byte, CRLF counts as one newline, LF and lone CR count as newlines. File/source identity is provided by the caller (the CLI uses the input path). Unicode is accepted only in comments and must be valid UTF-8. A leading BOM is prohibited.
 - Types and keyword tokens are distinguished from identifiers, integer tokens retain their spelling (decimal/hex/binary), and unary minus is a separate token. Numeric range and signedness are resolved later in type checking, not in the lexer.
-- A maximal ASCII identifier-like run beginning with a digit is a single integer candidate; malformed bases, numeric separators and suffixes are rejected rather than silently split. Unsupported punctuation and non-ASCII outside a comment are rejected. Adjacent valid operators can be separate tokens even when the resulting source is syntactically invalid; the parser will enforce grammar.
+- A maximal ASCII identifier-like run beginning with a digit is a single integer candidate; malformed bases, numeric separators and suffixes are rejected rather than silently split. Unsupported punctuation and non-ASCII outside a comment are rejected. Adjacent valid operators can be separate tokens even when the resulting source is syntactically invalid; the native parser enforces grammar.
 
 ## CLI output
 
