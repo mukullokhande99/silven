@@ -46,7 +46,12 @@ Status: early frontend implementation; systems design remains a proposal. Milest
 - Draft 0.0.7 connects the C++17 lexer to a recursive-descent parser and source-spanned syntax tree, preserving the fixed scalar grammar and precedence.
 - Added silvenc --parse, native structural/negative tests, and a comparison script for the Week 1 grammar fixtures and examples. No integrated semantic checks or code generation yet.
 
-**Next increment:** Week 7: formalize the AST interface and lower the parser syntax tree into a normalized, source-spanned AST; add deterministic AST dumps, node invariants and structural conformance tests. Keep grouped-literal semantics and lexical diagnostics intact. Then Week 8: source-level name resolution and type checking.
+### Week 7 (2026-12-31): native normalized AST
+
+- Draft 0.0.8 documents a C++17 AST arena and parser-to-AST normalization preserving full spans, anchors, declared types, literal spellings and evaluation order.
+- Added AST structural verification, deterministic silvenc --ast debug dumps, native tests and acceptance comparisons. No semantic checking or source-to-IR lowering yet.
+
+**Next increment:** Week 8: implement source-level semantic analysis for the scalar subset (function signature collection, lexical scopes, name resolution, immutability, contextual literal types, range checks, calls, Boolean conditions, returns and diagnostics). Run positive/negative conformance tests against the specification and retain typed annotations for future IR lowering.
 
 ## Initial release criteria (v0.1.0, proposed)
 
