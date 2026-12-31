@@ -57,7 +57,14 @@ Status: early frontend implementation; systems design remains a proposal. Milest
 - Added typed NodeId annotations, silvenc --check and --check-executable. No new grammar or runtime evaluation; memory and ABI proposals are unchanged.
 - Local validation: 162 lexer, 38 parser, 16 AST cases, 87 semantic assertions, 74 Python/native acceptance comparisons and 23 Python reference unit tests passed. Both example CLI checks passed; the semantic suite also passed under GCC undefined-behavior sanitizer.
 
-**Next increment:** Week 9: implement scalar source-to-IR lowering using typed annotations, initially supporting constants, calls, checked arithmetic, branches and loop-carried mutable bindings. Verify lowered graphs and compare execution against the existing IR reference. Native backend and target ABI follow separately.
+### Week 9 (2026-12-31): source-to-IR lowering and reference execution
+
+- Draft 0.0.10 adds C++17 lowering of checked scalar ASTs to the existing typed block-argument IR, including calls, precise literal constants, checked arithmetic, branches, early returns and loop-carried bindings.
+- Added silvenc --emit-ir, a versioned experimental JSON bridge validated by the Python IR verifier, and a reference runner for hosted main. No native code or new language syntax.
+- Added source-level lowering conformance tests covering all integer types and binary operators, direct minimum literals, trap order, scope, recursion, control flow, invalid source/IR, CLI and long expressions.
+- Local validation: 162 lexer, 38 parser, 16 AST and 87 semantic checks, 74 native/reference acceptance comparisons, and 32 Python unit tests (including 9 lowering tests) passed. Both example modules returned i32: 0. The 9 lowering tests also passed with a GCC undefined-behavior-sanitized compiler.
+
+**Next increment:** Week 10: perform a focused hosted native backend/toolchain spike on verified scalar IR. Evaluate available LLVM toolchain or a carefully guarded alternative; compare return values and trap categories with the reference execution path before committing to a permanent backend or runtime ABI.
 
 ## Initial release criteria (v0.1.0, proposed)
 

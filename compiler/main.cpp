@@ -3,14 +3,15 @@
 #include "parser.hpp"
 #include "ast.hpp"
 #include "semantic.hpp"
+#include "lowering.hpp"
 #include <fstream>
 #include <iostream>
 #include <iterator>
 #include <string>
 
 int main(int argc, char** argv) {
-    if (argc != 3 || (std::string_view(argv[1]) != "--tokens" && std::string_view(argv[1]) != "--parse" && std::string_view(argv[1]) != "--ast" && std::string_view(argv[1]) != "--check" && std::string_view(argv[1]) != "--check-executable")) {
-        std::cerr << "usage: silvenc --tokens|--parse|--ast|--check|--check-executable FILE.slvn\n";
+    if (argc != 3 || (std::string_view(argv[1]) != "--tokens" && std::string_view(argv[1]) != "--parse" && std::string_view(argv[1]) != "--ast" && std::string_view(argv[1]) != "--check" && std::string_view(argv[1]) != "--check-executable" && std::string_view(argv[1]) != "--emit-ir")) {
+        std::cerr << "usage: silvenc --tokens|--parse|--ast|--check|--check-executable|--emit-ir FILE.slvn\n";
         return 2;
     }
     std::ifstream file(argv[2], std::ios::binary);
@@ -18,6 +19,10 @@ int main(int argc, char** argv) {
     const std::string source((std::istreambuf_iterator<char>(file)), {});
     if (file.bad()) { std::cerr << argv[2] << ": read failed\n"; return 2; }
     try {
+        if (std::string_view(argv[1]) == "--emit-ir") {
+            std::cout << silven::emit_ir(silven::ast_from_source(source));
+            return 0;
+        }
         if (std::string_view(argv[1]) == "--check" || std::string_view(argv[1]) == "--check-executable") {
             const auto ast = silven::ast_from_source(source);
             const auto checked = silven::analyze(ast, std::string_view(argv[1]) == "--check-executable");

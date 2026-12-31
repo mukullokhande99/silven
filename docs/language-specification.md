@@ -1,6 +1,6 @@
 # Silven language specification
 
-**Status:** Working draft 0.0.9 (2026-12-31). Proposed semantics, not an implemented or stable standard.
+**Status:** Working draft 0.0.10 (2026-12-31). Proposed semantics, not an implemented or stable standard.
 
 ## 1. Scope
 
@@ -81,7 +81,7 @@ See [grammar/README.md](../grammar/README.md) for the executable syntax referenc
 
 ## 4. Core scalar type and execution semantics
 
-Draft 0.0.3 specifies scalar semantics for the initial frontend; it introduces no new grammar productions. The following rules are normative for that draft. The implementation is not yet a source-level compiler.
+Draft 0.0.3 specifies scalar semantics for the initial frontend; it introduces no new grammar productions. The following rules are normative for that draft. The native frontend and reference execution path now implement the initial scalar subset; native code generation remains pending.
 
 ### 4.1 Types and value domains
 
@@ -174,7 +174,7 @@ Potential extensions include exact-width integer types, explicit packed vectors,
 
 ## 7. Compiler architecture proposal
 
-See [compiler-architecture.md](compiler-architecture.md) for the proposed pipeline, backend-independent scalar IR, checked-arithmetic lowering contract and compiler validation plan. The in-memory Python IR verifier and executor validate typed control-flow graphs but do not accept Silven source or generate machine code. No new source-language features are introduced in this draft.
+See [compiler-architecture.md](compiler-architecture.md) for the proposed pipeline, backend-independent scalar IR, checked-arithmetic lowering contract and compiler validation plan. The [native source-to-IR lowering pass](source-to-ir.md) emits typed control-flow graphs that the Python reference verifier and interpreter can validate and execute. Machine code generation remains pending. No new source-language features are introduced in this draft.
 
 ## 8. Open design issues
 
@@ -184,4 +184,4 @@ See [compiler-architecture.md](compiler-architecture.md) for the proposed pipeli
 - Floating-point semantics, SIMD layout, concurrency and atomics.
 - Backend and implementation-language choice after prototyping.
 
-The specification is intentionally incomplete. Syntax acceptance, scalar arithmetic and selected proposed memory rules have reference tests, but examples remain non-executable design sketches until an integrated compiler and program-level conformance tests exist.
+The specification is intentionally incomplete. Syntax acceptance, scalar arithmetic and selected proposed memory rules have reference tests, and the scalar examples now have program-level reference execution tests. Native executables and memory-model source support remain future work.

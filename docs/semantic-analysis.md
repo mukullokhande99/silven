@@ -21,7 +21,7 @@ The first command checks a module without requiring a hosted entry; the second a
 
 ## Compiler interface
 
-`analyze(ast, require_main=false)` verifies the AST and returns a parallel annotation arena, indexed by original NodeId. Expressions and typed declarations carry scalar types; name references, calls and assignments carry declaration IDs. Integer nodes carry their checked unsigned magnitude and a direct-negative-literal operand flag. A flagged integer with magnitude 2^(N-1) is not independently representable as its signed type: the next lowering pass must emit the complete signed literal as one constant, not emit an invalid intermediate positive constant and negate it. All other negation remains checked evaluation.
+`analyze(ast, require_main=false)` verifies the AST and returns a parallel annotation arena, indexed by original NodeId. Expressions and typed declarations carry scalar types; name references, calls and assignments carry declaration IDs. Integer nodes carry their checked unsigned magnitude and a direct-negative-literal operand flag. A flagged integer with magnitude 2^(N-1) is not independently representable as its signed type: the [Week 9 lowering pass](source-to-ir.md) emits the complete signed literal as one constant, not emit an invalid intermediate positive constant and negate it. All other negation remains checked evaluation.
 
 Exceptions carry E_TYPE, E_RANGE, E_NAME, E_MUT, E_ARITY, E_RETURN or E_ENTRY and a source anchor. Lexical, syntax and internal AST errors retain their earlier categories.
 

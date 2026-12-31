@@ -4,11 +4,11 @@
 
 Silven explores a modern successor to C for an era of heterogeneous computing. Its goals are low-level control, predictable execution costs, safety by default, explicit numerical precision, and incremental interoperability with existing C software.
 
-**Project status:** Pre-alpha; early compiler frontend development. The core syntax has an executable reference checker, and scalar arithmetic plus proposed memory rules have tested reference oracles; a typed scalar IR prototype verifies and executes hand-built graphs. A native C++17 lexer, recursive-descent parser, normalized source-spanned AST and scalar semantic checker are implemented; no source-to-IR lowering, native code generation, executable release, or performance guarantee yet.
+**Project status:** Pre-alpha; scalar compiler prototype development. The core syntax has an executable reference checker, and scalar arithmetic plus proposed memory rules have tested reference oracles; a typed scalar IR prototype verifies and executes both hand-built and source-lowered graphs. A native C++17 lexer, recursive-descent parser, normalized source-spanned AST, scalar semantic checker and source-to-IR lowering are implemented; no native code generation, executable release, or performance guarantee yet.
 
 ## A first look
 
-Proposed syntax (not executable yet):
+Core scalar syntax (executable through the reference interpreter):
 
 ```
 fn add(a: i32, b: i32) -> i32 {
@@ -39,7 +39,7 @@ fn main() -> i32 {
 
 ## Build the frontend
 
-Requires a C++17 compiler and GNU Make. LLVM is not required yet.
+Requires a C++17 compiler and GNU Make. Reference execution and lowering tests also require Python 3.10 or newer. LLVM is not required yet.
 
 ```sh
 make
@@ -47,7 +47,10 @@ build/silvenc --tokens examples/arithmetic.slvn
 build/silvenc --parse examples/arithmetic.slvn
 build/silvenc --ast examples/arithmetic.slvn
 build/silvenc --check examples/arithmetic.slvn
+build/silvenc --emit-ir examples/arithmetic.slvn
+python3 -m compiler.run_ir examples/arithmetic.slvn
 make test
+make test-ir
 ```
 
 ## Documentation
@@ -63,6 +66,7 @@ make test
 - [Native parser](docs/parser.md)
 - [Native AST](docs/ast.md)
 - [Native semantic analysis](docs/semantic-analysis.md)
+- [Source-to-IR lowering and reference execution](docs/source-to-ir.md)
 - [Example source programs](examples)
 - [Contributing](CONTRIBUTING.md)
 

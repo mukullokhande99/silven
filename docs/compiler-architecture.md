@@ -1,6 +1,6 @@
 # Compiler architecture (proposal 0.0.5)
 
-**Status:** Week 4 design and executable scalar IR prototype. Weeks 5–8 implemented the native lexer, scalar parser, normalized untyped AST and scalar semantic checker with typed annotations; source-to-IR lowering, LLVM backend, generated native executable, stable IR format and target ABI are not implemented. The source grammar and scalar semantics from previous drafts are unchanged.
+**Status:** Week 4 design and executable scalar IR prototype. Weeks 5–9 implemented the native lexer, scalar parser, normalized untyped AST, scalar semantic checker with typed annotations and source-to-IR lowering; LLVM backend, generated native executable, stable IR format and target ABI are not implemented. The source grammar and scalar semantics from previous drafts are unchanged.
 
 ## 1. Pipeline and design boundary
 
@@ -39,13 +39,13 @@ First candidate deployment profile: hosted x86-64 Linux. Next: freestanding RV32
 - AST: function, parameter, block, declaration (let/var), assignment, return, if, while, call, identifier, literal, unary and binary nodes. AST retains syntax and spans without premature literal coercion.
 - Typed AST: resolved symbols, explicit scalar types and typed literals; no implicit width conversion. Track mutable bindings and conservative returns. Invalid source produces diagnostics, not partial runnable IR.
 - IR module: typed functions containing blocks, with explicit block parameters, ordered instructions and one terminator. Verification is required before execution/lowering. Source spans on IR instructions are planned.
-- Backend interface: verified module + target profile -> object or structured diagnostic. No automatic reinterpretation of unsupported operations. Current CLI: silvenc --check and --check-executable perform static checking only; build and IR dump remain proposals.
+- Backend interface: verified module + target profile -> object or structured diagnostic. No automatic reinterpretation of unsupported operations. Current CLI: silvenc --check and --check-executable perform static checking; --emit-ir emits the experimental JSON bridge. The Python reference runner executes verified source-lowered IR; native build remains a proposal.
 
 ## 4. Scalar IR v0 (in-memory prototype)
 
 Types: bool, i8/i16/i32/i64, u8/u16/u32/u64. Each function has a declared return type and entry block parameters define its signature. The module has unique function identifiers; function-local block names are unique. Every block has typed parameters, ordered instructions with single-assignment results and a return, jump or conditional branch terminator.
 
-Value names are block-local; a use must refer to a parameter or earlier definition in that block. Cross-block data flows through explicit edge arguments rather than direct references. Entry blocks have no predecessor in this profile; other blocks may have backedges. Edge argument count and types must exactly match destination parameters. Variables can be represented by new values and carried across branch joins and loops; the future AST-to-IR pass performs this transformation. This is a restricted SSA-style representation, not a full SSA construction algorithm.
+Value names are block-local; a use must refer to a parameter or earlier definition in that block. Cross-block data flows through explicit edge arguments rather than direct references. Entry blocks have no predecessor in this profile; other blocks may have backedges. Edge argument count and types must exactly match destination parameters. Variables can be represented by new values and carried across branch joins and loops; the Week 9 AST-to-IR pass performs this transformation. This is a restricted SSA-style representation, not a full SSA construction algorithm.
 
 | Kind | Semantics |
 | --- | --- |
@@ -86,7 +86,7 @@ LLVM overflow flags or division instructions alone are not a complete trapping i
 1. Existing grammar and scalar/memory reference tests stand as independent specification checks.
 2. IR verification tests reject missing values, type mismatches, incompatible edges, unsupported operations and invalid call targets.
 3. Execute hand-built IR for calls, loops, conditional traps and boundary arithmetic. Differential checks compare results with the scalar oracle; because the interpreter delegates scalar evaluation to that oracle, these checks validate IR wiring/type/control behavior, not an independent arithmetic implementation.
-4. Once the frontend exists, compare typed source-to-IR lowering against manually constructed examples; include negative source diagnostics and source spans.
+4. Week 9 compares typed source-to-IR lowering and reference execution against program-level expected results and the scalar oracle. Negative source diagnostics are retained; emitted IR source spans remain planned.
 5. Once native lowering exists, compare native return values and trap categories against the reference for generated and hand-written scalar programs, O0 vs optimized builds, and eventually RV32 simulation. Do not use process exit code alone for arbitrary-width results: use test harness output or an ABI-aware wrapper.
 6. Keep the source spec authoritative; no performance claims before repeatable native benchmarks.
 
@@ -100,4 +100,4 @@ Do not add memory, SIMD, posit, custom FP, bit-width or accelerator operations t
 - [MLIR Language Reference](https://mlir.llvm.org/docs/LangRef/): dialects and conversion infrastructure.
 - [Executable IR reference](../compiler/reference_ir.py) and [tests](../tests/test_reference_ir.py).
 
-Next: implement a production-oriented lexer for the already fixed scalar grammar, with token spans, reserved words and deterministic diagnostics; keep the production implementation-language choice reviewable.
+Next: evaluate a minimal hosted native backend/toolchain spike using verified scalar IR and checked operations. Keep the implementation stack and trap ABI reviewable.

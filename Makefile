@@ -4,14 +4,14 @@ CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror
 CPPFLAGS += -Icompiler
 BUILD := build
 
-.PHONY: all test clean
+.PHONY: all test test-ir clean
 all: $(BUILD)/silvenc
 
 $(BUILD):
 	mkdir -p $@
 
-$(BUILD)/silvenc: compiler/main.cpp compiler/lexer.cpp compiler/lexer.hpp compiler/parser.cpp compiler/parser.hpp compiler/ast.cpp compiler/ast.hpp compiler/semantic.cpp compiler/semantic.hpp | $(BUILD)
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) compiler/main.cpp compiler/lexer.cpp compiler/parser.cpp compiler/ast.cpp compiler/semantic.cpp $(LDFLAGS) -o $@
+$(BUILD)/silvenc: compiler/main.cpp compiler/lexer.cpp compiler/lexer.hpp compiler/parser.cpp compiler/parser.hpp compiler/ast.cpp compiler/ast.hpp compiler/semantic.cpp compiler/semantic.hpp compiler/lowering.cpp compiler/lowering.hpp | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) compiler/main.cpp compiler/lexer.cpp compiler/parser.cpp compiler/ast.cpp compiler/semantic.cpp compiler/lowering.cpp $(LDFLAGS) -o $@
 
 $(BUILD)/test_lexer: tests/test_lexer.cpp compiler/lexer.cpp compiler/lexer.hpp | $(BUILD)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) tests/test_lexer.cpp compiler/lexer.cpp $(LDFLAGS) -o $@
@@ -42,6 +42,9 @@ test: $(BUILD)/silvenc $(BUILD)/test_lexer $(BUILD)/test_parser $(BUILD)/test_as
 	@rc=0; $(BUILD)/silvenc --tokens $(BUILD)/invalid_lexer.slvn > $(BUILD)/invalid_lexer.out 2> $(BUILD)/invalid_lexer.err || rc=$$?; \
 	  test "$$rc" = 1 && test ! -s $(BUILD)/invalid_lexer.out && grep -F '2:10: E_LITERAL' $(BUILD)/invalid_lexer.err
 	@rm -f $(BUILD)/invalid_lexer.slvn $(BUILD)/invalid_lexer.out $(BUILD)/invalid_lexer.err
+
+test-ir: $(BUILD)/silvenc
+	python3 -m unittest discover -s tests -p test_lowering.py -v
 
 clean:
 	rm -f $(BUILD)/silvenc $(BUILD)/test_lexer $(BUILD)/test_parser $(BUILD)/test_ast $(BUILD)/test_semantic
