@@ -41,4 +41,4 @@ Diagnostics use the unexpected token's span (EOF included); identifiers, types a
 
 ## Validation
 
-Native tests exercise complete functions, control flow, calls, operator precedence, associativity, source locations, malformed grammar, depth limits and long chains. The comparison script uses the original Week 1 positive/negative fixtures, semantic-deferral examples and both checked-in source examples. This is finite conformance evidence, not a formal grammar-equivalence proof. The next milestone will formalize the AST interface, preserve stable spans and tree invariants, and add deterministic AST dumps before semantic checking.
+Native tests exercise complete functions, control flow, calls, operator precedence, associativity, source locations, malformed grammar, depth limits and long chains. The comparison script uses the original Week 1 positive/negative fixtures, semantic-deferral examples and both checked-in source examples. This is finite conformance evidence, not a formal grammar-equivalence proof. Week 7 adds a separate [normalized AST and debug dump](ast.md) while preserving the parser's syntax-tree contract.
