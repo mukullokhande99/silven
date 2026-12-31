@@ -10,8 +10,8 @@ all: $(BUILD)/silvenc
 $(BUILD):
 	mkdir -p $@
 
-$(BUILD)/silvenc: compiler/main.cpp compiler/lexer.cpp compiler/lexer.hpp compiler/parser.cpp compiler/parser.hpp compiler/ast.cpp compiler/ast.hpp | $(BUILD)
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) compiler/main.cpp compiler/lexer.cpp compiler/parser.cpp compiler/ast.cpp $(LDFLAGS) -o $@
+$(BUILD)/silvenc: compiler/main.cpp compiler/lexer.cpp compiler/lexer.hpp compiler/parser.cpp compiler/parser.hpp compiler/ast.cpp compiler/ast.hpp compiler/semantic.cpp compiler/semantic.hpp | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) compiler/main.cpp compiler/lexer.cpp compiler/parser.cpp compiler/ast.cpp compiler/semantic.cpp $(LDFLAGS) -o $@
 
 $(BUILD)/test_lexer: tests/test_lexer.cpp compiler/lexer.cpp compiler/lexer.hpp | $(BUILD)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) tests/test_lexer.cpp compiler/lexer.cpp $(LDFLAGS) -o $@
@@ -22,10 +22,16 @@ $(BUILD)/test_parser: tests/test_parser.cpp compiler/lexer.cpp compiler/lexer.hp
 $(BUILD)/test_ast: tests/test_ast.cpp compiler/lexer.cpp compiler/lexer.hpp compiler/parser.cpp compiler/parser.hpp compiler/ast.cpp compiler/ast.hpp | $(BUILD)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) tests/test_ast.cpp compiler/lexer.cpp compiler/parser.cpp compiler/ast.cpp $(LDFLAGS) -o $@
 
-test: $(BUILD)/silvenc $(BUILD)/test_lexer $(BUILD)/test_parser $(BUILD)/test_ast
+$(BUILD)/test_semantic: tests/test_semantic.cpp compiler/lexer.cpp compiler/lexer.hpp compiler/parser.cpp compiler/parser.hpp compiler/ast.cpp compiler/ast.hpp compiler/semantic.cpp compiler/semantic.hpp | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) tests/test_semantic.cpp compiler/lexer.cpp compiler/parser.cpp compiler/ast.cpp compiler/semantic.cpp $(LDFLAGS) -o $@
+
+test: $(BUILD)/silvenc $(BUILD)/test_lexer $(BUILD)/test_parser $(BUILD)/test_ast $(BUILD)/test_semantic
 	$(BUILD)/test_lexer
 	$(BUILD)/test_parser
 	$(BUILD)/test_ast
+	$(BUILD)/test_semantic
+	$(BUILD)/silvenc --check-executable examples/arithmetic.slvn
+	$(BUILD)/silvenc --check examples/control_flow.slvn
 	$(BUILD)/silvenc --ast examples/arithmetic.slvn > /dev/null
 	$(BUILD)/silvenc --ast examples/control_flow.slvn > /dev/null
 	$(BUILD)/silvenc --parse examples/arithmetic.slvn
@@ -38,4 +44,4 @@ test: $(BUILD)/silvenc $(BUILD)/test_lexer $(BUILD)/test_parser $(BUILD)/test_as
 	@rm -f $(BUILD)/invalid_lexer.slvn $(BUILD)/invalid_lexer.out $(BUILD)/invalid_lexer.err
 
 clean:
-	rm -f $(BUILD)/silvenc $(BUILD)/test_lexer $(BUILD)/test_parser $(BUILD)/test_ast
+	rm -f $(BUILD)/silvenc $(BUILD)/test_lexer $(BUILD)/test_parser $(BUILD)/test_ast $(BUILD)/test_semantic

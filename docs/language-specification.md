@@ -1,6 +1,6 @@
 # Silven language specification
 
-**Status:** Working draft 0.0.8 (2026-12-31). Proposed semantics, not an implemented or stable standard.
+**Status:** Working draft 0.0.9 (2026-12-31). Proposed semantics, not an implemented or stable standard.
 
 ## 1. Scope
 
@@ -77,7 +77,7 @@ All comparisons have the same precedence in this draft. Unparenthesized chained 
 
 ### Reference conformance
 
-See [grammar/README.md](../grammar/README.md) for the executable syntax reference, its dependency, test procedure and limitations. See [examples](../examples) for .slvn source sketches. The [native parser](parser.md) consumes lexer tokens and produces a source-spanned syntax tree. It checks the complete scalar grammar; the Python checker remains a separate reference. The [native AST layer](ast.md) normalizes syntax while retaining source spans, literal spellings and operation order. It remains untyped. A successful syntax check does not establish semantic validity or executability.
+See [grammar/README.md](../grammar/README.md) for the executable syntax reference, its dependency, test procedure and limitations. See [examples](../examples) for .slvn source sketches. The [native parser](parser.md) consumes lexer tokens and produces a source-spanned syntax tree. It checks the complete scalar grammar; the Python checker remains a separate reference. The [native AST layer](ast.md) normalizes syntax while retaining source spans, literal spellings and operation order. It remains untyped; the separate [semantic checker](semantic-analysis.md) produces typed annotations. A successful syntax check does not establish semantic validity or executability.
 
 ## 4. Core scalar type and execution semantics
 
@@ -160,7 +160,7 @@ The initial frontend should report source locations with stable diagnostic categ
 | T_OVERFLOW | out-of-range arithmetic result or MIN / -1 or MIN % -1 | evaluation |
 | T_DIV_ZERO | zero divisor | evaluation |
 
-Unsupported operators are rejected by the grammar; the scalar API also reports E_OPERATOR for unsupported operations. The [scalar arithmetic oracle](../semantics/README.md) makes value-domain, contextual type selection, literal and arithmetic rules independently testable, but is not a source-level semantic checker. Name, scope, call, return and whole-program diagnostics are specifications only until the frontend milestone.
+Unsupported operators are rejected by the grammar; the scalar API also reports E_OPERATOR for unsupported operations. The [scalar arithmetic oracle](../semantics/README.md) makes value-domain, contextual type selection, literal and arithmetic rules independently testable, but is not a source-level semantic checker. The native [semantic checker](semantic-analysis.md) now implements scalar source name, scope, call, return and type checks, including contextual literals and optional hosted entry validation. Runtime traps are not evaluated by the checker.
 
 ## 5. Memory and interoperability design (proposal)
 

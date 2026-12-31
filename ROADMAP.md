@@ -51,7 +51,13 @@ Status: early frontend implementation; systems design remains a proposal. Milest
 - Draft 0.0.8 documents a C++17 AST arena and parser-to-AST normalization preserving full spans, anchors, declared types, literal spellings and evaluation order.
 - Added AST structural verification, deterministic silvenc --ast debug dumps, native tests and acceptance comparisons. No semantic checking or source-to-IR lowering yet.
 
-**Next increment:** Week 8: implement source-level semantic analysis for the scalar subset (function signature collection, lexical scopes, name resolution, immutability, contextual literal types, range checks, calls, Boolean conditions, returns and diagnostics). Run positive/negative conformance tests against the specification and retain typed annotations for future IR lowering.
+### Week 8 (2026-12-31): native scalar semantic analysis
+
+- Draft 0.0.9 connects the AST to a C++17 scalar checker with signature collection, lexical scope, mutability, contextual type constraints, literal range checks, conservative returns and optional hosted entry validation.
+- Added typed NodeId annotations, silvenc --check and --check-executable. No new grammar or runtime evaluation; memory and ABI proposals are unchanged.
+- Local validation: 162 lexer, 38 parser, 16 AST cases, 87 semantic assertions, 74 Python/native acceptance comparisons and 23 Python reference unit tests passed. Both example CLI checks passed; the semantic suite also passed under GCC undefined-behavior sanitizer.
+
+**Next increment:** Week 9: implement scalar source-to-IR lowering using typed annotations, initially supporting constants, calls, checked arithmetic, branches and loop-carried mutable bindings. Verify lowered graphs and compare execution against the existing IR reference. Native backend and target ABI follow separately.
 
 ## Initial release criteria (v0.1.0, proposed)
 

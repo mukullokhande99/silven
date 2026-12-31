@@ -2,14 +2,15 @@
 #include "lexer.hpp"
 #include "parser.hpp"
 #include "ast.hpp"
+#include "semantic.hpp"
 #include <fstream>
 #include <iostream>
 #include <iterator>
 #include <string>
 
 int main(int argc, char** argv) {
-    if (argc != 3 || (std::string_view(argv[1]) != "--tokens" && std::string_view(argv[1]) != "--parse" && std::string_view(argv[1]) != "--ast")) {
-        std::cerr << "usage: silvenc --tokens|--parse|--ast FILE.slvn\n";
+    if (argc != 3 || (std::string_view(argv[1]) != "--tokens" && std::string_view(argv[1]) != "--parse" && std::string_view(argv[1]) != "--ast" && std::string_view(argv[1]) != "--check" && std::string_view(argv[1]) != "--check-executable")) {
+        std::cerr << "usage: silvenc --tokens|--parse|--ast|--check|--check-executable FILE.slvn\n";
         return 2;
     }
     std::ifstream file(argv[2], std::ios::binary);
@@ -17,6 +18,15 @@ int main(int argc, char** argv) {
     const std::string source((std::istreambuf_iterator<char>(file)), {});
     if (file.bad()) { std::cerr << argv[2] << ": read failed\n"; return 2; }
     try {
+        if (std::string_view(argv[1]) == "--check" || std::string_view(argv[1]) == "--check-executable") {
+            const auto ast = silven::ast_from_source(source);
+            const auto checked = silven::analyze(ast, std::string_view(argv[1]) == "--check-executable");
+            std::size_t typed = 0;
+            for (const auto& a : checked.nodes) if (a.type) ++typed;
+            std::cout << "semantic OK (functions=" << ast.nodes.at(ast.root).children.size()
+                      << ", typed nodes=" << typed << ")\n";
+            return 0;
+        }
         if (std::string_view(argv[1]) == "--ast") {
             std::cout << silven::dump_ast(silven::ast_from_source(source));
             return 0;
@@ -31,6 +41,10 @@ int main(int argc, char** argv) {
         for (const auto& t : tokens)
             std::cout << silven::token_name(t.kind) << '\t' << t.span.begin << ':' << t.span.end
                       << '\t' << t.span.line << ':' << t.span.column << '\t' << t.lexeme << '\n';
+    } catch (const silven::SemanticError& e) {
+        std::cerr << argv[2] << ':' << e.span.line << ':' << e.span.column
+                  << ": " << e.code << ": " << e.what() << '\n';
+        return 1;
     } catch (const silven::AstError& e) {
         std::cerr << argv[2] << ": E_AST: " << e.what() << '\n';
         return 1;

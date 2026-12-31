@@ -4,7 +4,7 @@
 
 Silven explores a modern successor to C for an era of heterogeneous computing. Its goals are low-level control, predictable execution costs, safety by default, explicit numerical precision, and incremental interoperability with existing C software.
 
-**Project status:** Pre-alpha; early compiler frontend development. The core syntax has an executable reference checker, and scalar arithmetic plus proposed memory rules have tested reference oracles; a typed scalar IR prototype verifies and executes hand-built graphs. A native C++17 lexer, recursive-descent parser and normalized source-spanned AST are implemented; no integrated semantic checker, native code generation, executable release, or performance guarantee yet.
+**Project status:** Pre-alpha; early compiler frontend development. The core syntax has an executable reference checker, and scalar arithmetic plus proposed memory rules have tested reference oracles; a typed scalar IR prototype verifies and executes hand-built graphs. A native C++17 lexer, recursive-descent parser, normalized source-spanned AST and scalar semantic checker are implemented; no source-to-IR lowering, native code generation, executable release, or performance guarantee yet.
 
 ## A first look
 
@@ -46,6 +46,7 @@ make
 build/silvenc --tokens examples/arithmetic.slvn
 build/silvenc --parse examples/arithmetic.slvn
 build/silvenc --ast examples/arithmetic.slvn
+build/silvenc --check examples/arithmetic.slvn
 make test
 ```
 
@@ -61,6 +62,7 @@ make test
 - [Native lexer and CLI](docs/lexer.md)
 - [Native parser](docs/parser.md)
 - [Native AST](docs/ast.md)
+- [Native semantic analysis](docs/semantic-analysis.md)
 - [Example source programs](examples)
 - [Contributing](CONTRIBUTING.md)
 
