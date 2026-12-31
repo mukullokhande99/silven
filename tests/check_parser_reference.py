@@ -1,4 +1,4 @@
-"""Compare native parser accept/reject decisions to existing grammar fixtures."""
+"""Compare native parser and AST accept/reject decisions to existing grammar fixtures."""
 # SPDX-License-Identifier: Apache-2.0
 from pathlib import Path
 import runpy
@@ -40,4 +40,11 @@ with tempfile.TemporaryDirectory() as tmp:
             assert result.stdout.startswith("syntax OK"), result
         else:
             assert not result.stdout and ": E_" in result.stderr, result
-print(f"{len(cases)} native/reference parser acceptance cases passed")
+        ast = subprocess.run([str(exe), "--ast", str(path)],
+                             capture_output=True, text=True, timeout=5)
+        assert ast.returncode == (0 if expected else 1), (i, source, ast)
+        if expected:
+            assert ast.stdout.startswith("AST v0 root="), ast
+        else:
+            assert not ast.stdout and ": E_" in ast.stderr, ast
+print(f"{len(cases)} native/reference parser and AST acceptance cases passed")
